@@ -1,0 +1,140 @@
+"""Shared state manager — persists intraday state as JSON files."""
+
+import json
+import threading
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+from config import TRADES_DIR, LEARNING_DIR
+from utils.logger import get_logger
+
+logger = get_logger("state_manager")
+_lock = threading.Lock()
+
+
+def _today() -> str:
+    return date.today().isoformat()
+
+
+def _trades_file() -> Path:
+    return TRADES_DIR / f"trades_{_today()}.json"
+
+
+def _learning_file() -> Path:
+    return LEARNING_DIR / "learning_state.json"
+
+
+def _daily_state_file() -> Path:
+    return TRADES_DIR / f"daily_state_{_today()}.json"
+
+
+# ── Trade log ──────────────────────────────────────────────────────────────────
+
+def log_trade(trade: dict) -> None:
+    """Append a trade record to today's trade log."""
+    trade["timestamp"] = datetime.now().isoformat()
+    with _lock:
+        path = _trades_file()
+        records = _load_json(path, default=[])
+        records.append(trade)
+        _save_json(path, records)
+    logger.debug("Trade logged: %s", trade)
+
+
+def get_today_trades() -> list[dict]:
+    return _load_json(_trades_file(), default=[])
+
+
+# ── Daily state (positions, P&L, trade counts) ────────────────────────────────
+
+def get_daily_state() -> dict:
+    default = {
+        "date": _today(),
+        "trade_count": 0,
+        "open_positions": {},   # symbol -> {qty, avg_price, strategy}
+        "realized_pnl": 0.0,
+        "agent_signals": {},    # agent_name -> list of signals
+        "agent_allocations": {},  # agent_name -> allocated_capital
+    }
+    return _load_json(_daily_state_file(), default=default)
+
+
+def update_daily_state(updates: dict) -> dict:
+    with _lock:
+        state = get_daily_state()
+        _deep_update(state, updates)
+        _save_json(_daily_state_file(), state)
+    return state
+
+
+def record_signal(agent_name: str, signal: dict) -> None:
+    with _lock:
+        state = get_daily_state()
+        signals = state.setdefault("agent_signals", {})
+        agent_signals = signals.setdefault(agent_name, [])
+        signal["timestamp"] = datetime.now().isoformat()
+        agent_signals.append(signal)
+        _save_json(_daily_state_file(), state)
+
+
+# ── Learning state (persists across days) ─────────────────────────────────────
+
+def get_learning_state() -> dict:
+    default = {
+        "strategy_performance": {},   # strategy -> {wins, losses, pnl, accuracy}
+        "best_setups": [],            # top performing patterns
+        "market_regimes": [],         # recent market conditions
+        "parameter_adjustments": {},  # strategy -> parameter overrides
+        "last_updated": None,
+        "daily_reports": [],          # list of daily summary dicts
+    }
+    return _load_json(_learning_file(), default=default)
+
+
+def update_learning_state(updates: dict) -> dict:
+    with _lock:
+        state = get_learning_state()
+        _deep_update(state, updates)
+        state["last_updated"] = datetime.now().isoformat()
+        _save_json(_learning_file(), state)
+    return state
+
+
+def append_daily_report(report: dict) -> None:
+    with _lock:
+        state = get_learning_state()
+        reports = state.setdefault("daily_reports", [])
+        report["date"] = _today()
+        reports.append(report)
+        # Keep last 90 days
+        state["daily_reports"] = reports[-90:]
+        state["last_updated"] = datetime.now().isoformat()
+        _save_json(_learning_file(), state)
+
+
+# ── Helpers ────────────────────────────────────────────────────────────────────
+
+def _load_json(path: Path, default: Any) -> Any:
+    try:
+        if path.exists():
+            return json.loads(path.read_text())
+    except Exception as exc:
+        logger.warning("Failed to load %s: %s", path, exc)
+    return default
+
+
+def _save_json(path: Path, data: Any) -> None:
+    try:
+        path.write_text(json.dumps(data, indent=2, default=str))
+    except Exception as exc:
+        logger.error("Failed to save %s: %s", path, exc)
+
+
+def _deep_update(base: dict, updates: dict) -> dict:
+    for k, v in updates.items():
+        if isinstance(v, dict) and isinstance(base.get(k), dict):
+            _deep_update(base[k], v)
+        else:
+            base[k] = v
+    return base
