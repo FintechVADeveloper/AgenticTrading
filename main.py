@@ -35,7 +35,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--symbols", nargs="+", help="Custom watchlist symbols")
     parser.add_argument("--strategy", choices=["momentum", "mean_reversion", "breakout", "options"],
                         help="Run a single strategy agent only")
+    parser.add_argument("--with-api", action="store_true",
+                        help="Start the dashboard API server in a background thread (same process = shared event bus)")
+    parser.add_argument("--api-port", type=int, default=8000, help="Dashboard API port (default: 8000)")
     return parser.parse_args()
+
+
+def start_api_server(port: int) -> None:
+    """Launch FastAPI + WebSocket server in a daemon thread."""
+    import uvicorn
+    from api.main import app
+    logger.info("Starting dashboard API on http://0.0.0.0:%d", port)
+    uvicorn.run(app, host="0.0.0.0", port=port, log_level="warning")
 
 
 def main() -> None:
@@ -46,6 +57,19 @@ def main() -> None:
     logger.info("Mode: %s", "scan" if args.scan else "report" if args.report else "full_day")
 
     watchlist = args.symbols or None  # None uses config.DEFAULT_WATCHLIST
+
+    # Start dashboard API in a background daemon thread so the event bus queue
+    # is shared in-process — the only way real-time WS events work.
+    if getattr(args, "with_api", False):
+        import threading
+        api_thread = threading.Thread(
+            target=start_api_server,
+            args=(args.api_port,),
+            daemon=True,
+            name="api-server",
+        )
+        api_thread.start()
+        logger.info("Dashboard available at http://localhost:%d", args.api_port)
 
     if args.report:
         # EOD reporting only
