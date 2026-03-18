@@ -15,3 +15,18 @@ def get_account():
 @router.get("/positions")
 def get_positions():
     return _broker.get_positions()
+
+
+@router.get("/market")
+def get_market():
+    try:
+        from market.data_provider import get_market_conditions
+        return get_market_conditions()
+    except Exception:
+        return {
+            "market_trend": "unknown",
+            "volatility_regime": "normal",
+            "vix": None,
+            "market_assessment": "unavailable",
+        }
+

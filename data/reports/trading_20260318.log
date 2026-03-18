@@ -2,3 +2,12 @@
 2026-03-18 00:35:56 | broker                   | WARNING  | alpaca-py not installed — broker running in SIMULATION mode
 2026-03-18 00:35:56 | broker                   | INFO     | Broker running in SIMULATION mode (no real orders)
 2026-03-18 00:35:56 | api                      | INFO     | API server starting
+2026-03-18 00:53:21 | broker                   | WARNING  | alpaca-py not installed — broker running in SIMULATION mode
+2026-03-18 00:53:21 | broker                   | INFO     | Broker running in SIMULATION mode (no real orders)
+2026-03-18 00:53:21 | api                      | INFO     | API server starting
+2026-03-18 00:54:14 | api                      | INFO     | API server shutting down
+2026-03-18 00:54:15 | broker                   | WARNING  | alpaca-py not installed — broker running in SIMULATION mode
+2026-03-18 00:54:15 | broker                   | INFO     | Broker running in SIMULATION mode (no real orders)
+2026-03-18 00:54:15 | api                      | INFO     | API server starting
+2026-03-18 00:54:37 | api                      | INFO     | WS client connected (1 total)
+2026-03-18 00:54:37 | api                      | DEBUG    | Initial snapshot failed: name 'Broker' is not defined
