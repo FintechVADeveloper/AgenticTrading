@@ -46,7 +46,7 @@ export function LearningPanel({ learning }: Props) {
                 contentStyle={{ background: '#1a1d27', border: '1px solid #2a2d3a', borderRadius: 6, fontSize: 11 }}
                 formatter={(v: number) => [`$${v}`, 'P&L']}
               />
-              {perfData.map((entry, i) => (
+              {perfData.map((_entry, i) => (
                 <Bar key={i} dataKey="pnl" radius={[3, 3, 0, 0]}>
                   {perfData.map((e, idx) => (
                     <Cell key={idx} fill={e.pnl >= 0 ? '#22c55e' : '#ef4444'} />

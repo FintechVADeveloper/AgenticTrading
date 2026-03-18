@@ -1,0 +1,4 @@
+2026-03-18 00:35:26 | broker                   | WARNING  | alpaca-py not installed — broker running in SIMULATION mode
+2026-03-18 00:35:56 | broker                   | WARNING  | alpaca-py not installed — broker running in SIMULATION mode
+2026-03-18 00:35:56 | broker                   | INFO     | Broker running in SIMULATION mode (no real orders)
+2026-03-18 00:35:56 | api                      | INFO     | API server starting

@@ -44,5 +44,5 @@ if [[ "$TRADE" == "1" ]]; then
 else
   # Dashboard / API only (no trading, useful for reviewing past data)
   echo ">>> Starting dashboard API only (no trading)..."
-  uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+  python -m uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 fi

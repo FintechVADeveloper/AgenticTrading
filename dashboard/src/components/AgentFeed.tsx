@@ -85,7 +85,7 @@ export function AgentFeed({ events }: Props) {
                   </span>
                   <span className="text-gray-300 truncate">{eventLabel(ev)}</span>
                 </div>
-                {isTrade && ev.data?.reason && (
+                {isTrade && ev.data?.reason != null && (
                   <p className="text-gray-500 mt-0.5 truncate">{String(ev.data.reason)}</p>
                 )}
               </div>
