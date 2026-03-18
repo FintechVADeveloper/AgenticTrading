@@ -22,6 +22,7 @@ from market.data_provider import (
 )
 from utils.logger import get_logger
 from utils.state_manager import get_daily_state, record_signal, get_learning_state
+import utils.event_bus as bus
 
 
 class BaseStrategyAgent(ABC):
@@ -49,6 +50,7 @@ class BaseStrategyAgent(ABC):
     def run(self) -> dict:
         """Execute one trading session iteration and return signals + actions taken."""
         self.logger.info("Starting %s agent run", self.name)
+        bus.agent_started(self.name)
 
         state = get_daily_state()
         learning = get_learning_state()
@@ -60,6 +62,8 @@ class BaseStrategyAgent(ABC):
         result = self._agentic_loop(messages)
         record_signal(self.name, result)
         self.logger.info("%s agent complete: %s", self.name, result.get("summary", ""))
+        bus.agent_finished(self.name, result.get("summary", ""))
+        bus.agent_decision(self.name, result)
         return result
 
     # ── Agentic loop ──────────────────────────────────────────────────────────
@@ -92,6 +96,9 @@ class BaseStrategyAgent(ABC):
                 for tool_use in tool_use_blocks:
                     result = self._dispatch_tool(tool_use.name, tool_use.input)
                     self.logger.debug("Tool %s(%s) -> %s", tool_use.name, tool_use.input, str(result)[:200])
+                    bus.agent_tool_call(self.name, tool_use.name, dict(tool_use.input), result)
+                    if tool_use.name in ("place_buy_order", "place_sell_order"):
+                        bus.trade_executed(self.name, result)
                     tool_results.append({
                         "type": "tool_result",
                         "tool_use_id": tool_use.id,

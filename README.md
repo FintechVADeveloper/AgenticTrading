@@ -68,6 +68,43 @@ A production-grade, AI-powered intraday trading system using Claude Opus 4.6 as 
 - No trading when VIX > 35
 - Trade count limit enforced across all agents
 
+## Dashboard
+
+A real-time React + FastAPI dashboard lets you watch the agents think and trade live.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  Header — Portfolio value · Cash · VIX · Trend · WS status       │
+├─────────────────────────────────────────────────────────────────┤
+│  Strategy Cards (4) — Win rate · P&L · Allocation · Signals      │
+├────────────────────┬────────────────────────────────────────────┤
+│  Agent Activity    │  Open Positions table                       │
+│  Feed (live WS)    ├────────────────────────────────────────────┤
+│                    │  Intraday P&L Chart                         │
+├────────────────────┴────────────────────────────────────────────┤
+│  Trade Log (all today's trades, live)                            │
+├─────────────────────────────────────────────────────────────────┤
+│  Learning & Insights — Setups · Strategy P&L bars · Reports      │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Start the dashboard
+
+```bash
+# First run — installs Node deps and builds React, then starts FastAPI
+./start_dashboard.sh --build
+
+# Subsequent runs (skip rebuild)
+./start_dashboard.sh
+
+# Open in browser
+open http://localhost:8000
+```
+
+The trading system (`main.py`) and the dashboard (`start_dashboard.sh`) run independently.
+Start the dashboard first, then start the trading system — the Agent Activity feed will
+populate in real-time as agents analyze the market and place trades.
+
 ## Setup
 
 ### 1. Install dependencies
@@ -88,20 +125,13 @@ Get Alpaca paper trading keys at [alpaca.markets](https://alpaca.markets) (free)
 ### 3. Run
 
 ```bash
-# Full trading day (blocks until EOD close)
-python main.py
+# Terminal 1 — start dashboard
+./start_dashboard.sh --build
 
-# Single test scan (no waiting)
-python main.py --scan
-
-# Single strategy test
-python main.py --scan --strategy momentum
-
-# Custom watchlist
-python main.py --scan --symbols AAPL TSLA NVDA
-
-# End-of-day report only
-python main.py --report
+# Terminal 2 — run trading system
+python main.py --scan    # single test scan
+python main.py           # full trading day
+python main.py --report  # EOD report only
 ```
 
 ## Project Structure
