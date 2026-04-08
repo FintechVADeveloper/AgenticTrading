@@ -46,6 +46,14 @@ export interface AgentInfo {
   allocation: number
   signal_count: number
   latest_signal: AgentSignal | null
+  enabled?: boolean
+  daily_notional_limit?: number
+  daily_profit_target?: number
+  daily_loss_limit?: number
+  today_notional?: number
+  today_pnl?: number
+  stopped?: boolean
+  stop_reason?: string
 }
 
 export interface AgentSignal {
@@ -116,4 +124,32 @@ export interface ActivityEvent {
   timestamp: string
   message: string
   data?: Record<string, unknown>
+}
+
+export interface AgentControl {
+  enabled: boolean
+  daily_notional_limit: number
+  daily_profit_target: number
+  daily_loss_limit: number
+  runtime?: { stopped: boolean; reason: string }
+  today_notional?: number
+  today_pnl?: number
+}
+
+export interface ControlSettings {
+  global_enabled: boolean
+  agents: Record<string, AgentControl>
+  updated_at?: string
+}
+
+export interface PnLSummary {
+  daily_realized_pnl: number
+  daily_unrealized_pnl: number
+  daily_total_pnl: number
+  cumulative_realized_pnl: number
+  by_agent: Record<string, {
+    pnl: number
+    notional: number
+    runtime?: { stopped: boolean; reason: string }
+  }>
 }

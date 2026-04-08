@@ -1,11 +1,17 @@
 """Broker interface — wraps Alpaca API for order execution."""
 
-import json
 from datetime import datetime
-from typing import Optional
 
 from utils.logger import get_logger
-from utils.state_manager import log_trade, update_daily_state
+from utils.risk_manager import can_agent_trade, check_post_trade_thresholds
+from utils.state_manager import (
+    get_daily_state,
+    get_today_trades,
+    increment_cumulative_pnl,
+    increment_daily_metrics,
+    log_trade,
+    update_daily_state,
+)
 import config
 
 logger = get_logger("broker")
@@ -109,6 +115,25 @@ class Broker:
         """Submit a market order and record it."""
         side_enum = "buy" if side.lower() == "buy" else "sell"
         logger.info("ORDER %s %s qty=%.4f [%s] %s", side_enum.upper(), symbol, qty, strategy, reason)
+        estimated_price = self._estimate_price(symbol)
+        estimated_notional = abs(float(qty) * float(estimated_price))
+
+        if side_enum == "buy":
+            allowed, blocked_reason = can_agent_trade(strategy, order_notional=estimated_notional)
+            if not allowed:
+                result = {
+                    "symbol": symbol,
+                    "qty": qty,
+                    "side": side_enum,
+                    "type": "market",
+                    "strategy": strategy,
+                    "reason": reason,
+                    "status": "rejected",
+                    "error": blocked_reason,
+                    "submitted_at": datetime.now().isoformat(),
+                }
+                log_trade(result)
+                return result
 
         result: dict = {
             "symbol": symbol,
@@ -142,7 +167,17 @@ class Broker:
                 result["error"] = str(exc)
 
         log_trade(result)
+        if not result.get("error") and result.get("status") in {"filled", "accepted", "new"}:
+            filled_price = float(result.get("filled_avg_price") or estimated_price or 0.0)
+            traded_notional = abs(float(qty) * filled_price)
+            realized_pnl = float(result.get("realized_pnl_delta", self._calculate_realized_pnl(result)))
+            result["notional"] = traded_notional
+            result["realized_pnl_delta"] = realized_pnl
+            increment_daily_metrics(strategy, notional_delta=traded_notional, pnl_delta=realized_pnl)
+            if realized_pnl:
+                increment_cumulative_pnl(realized_pnl)
         self._update_state_on_trade(result)
+        check_post_trade_thresholds(strategy)
         return result
 
     def close_all_positions(self) -> list[dict]:
@@ -213,12 +248,38 @@ class Broker:
             "order_id": f"SIM-{datetime.now().timestamp():.0f}",
             "status": "filled",
             "filled_avg_price": price,
+            "realized_pnl_delta": pnl if side == "sell" else 0.0,
             "simulation": True,
         }
+
+    def _estimate_price(self, symbol: str) -> float:
+        try:
+            from market.data_provider import get_quote
+            q = get_quote(symbol)
+            return float(q.get("price", 0.0) or 0.0)
+        except Exception:
+            return 0.0
+
+    def _calculate_realized_pnl(self, trade: dict) -> float:
+        if trade.get("side") != "sell":
+            return 0.0
+        try:
+            state = get_daily_state()
+            lot = state.get("position_cost_basis", {}).get(trade["symbol"], {})
+            lot_qty = float(lot.get("qty", 0.0))
+            avg_price = float(lot.get("avg_price", 0.0))
+            qty = min(float(trade.get("qty", 0.0)), lot_qty)
+            sell_price = float(trade.get("filled_avg_price", 0.0))
+            if qty <= 0 or avg_price <= 0:
+                return 0.0
+            return (sell_price - avg_price) * qty
+        except Exception:
+            return 0.0
 
     def _update_state_on_trade(self, trade: dict) -> None:
         """Reflect a completed trade in daily state."""
         try:
+            state = get_daily_state()
             state_update: dict = {}
             positions = self.get_positions()
             state_update["open_positions"] = {
@@ -229,9 +290,31 @@ class Broker:
                 }
                 for p in positions
             }
-            state_update["trade_count"] = len(
-                [t for t in __import__("utils.state_manager", fromlist=["get_today_trades"]).get_today_trades()]
-            )
+            lot_book = state.get("position_cost_basis", {})
+            symbol = trade.get("symbol")
+            qty = float(trade.get("qty", 0.0) or 0.0)
+            price = float(trade.get("filled_avg_price", 0.0) or 0.0)
+            side = trade.get("side")
+
+            if symbol and price > 0 and trade.get("status") != "rejected":
+                lot = lot_book.get(symbol, {"qty": 0.0, "avg_price": 0.0})
+                if side == "buy":
+                    old_qty = float(lot.get("qty", 0.0))
+                    new_qty = old_qty + qty
+                    if new_qty > 0:
+                        lot["avg_price"] = ((old_qty * float(lot.get("avg_price", 0.0))) + (qty * price)) / new_qty
+                        lot["qty"] = new_qty
+                        lot_book[symbol] = lot
+                elif side == "sell":
+                    remain = float(lot.get("qty", 0.0)) - qty
+                    if remain <= 0:
+                        lot_book.pop(symbol, None)
+                    else:
+                        lot["qty"] = remain
+                        lot_book[symbol] = lot
+
+            state_update["position_cost_basis"] = lot_book
+            state_update["trade_count"] = len(get_today_trades())
             update_daily_state(state_update)
         except Exception as exc:
             logger.debug("State update after trade failed: %s", exc)

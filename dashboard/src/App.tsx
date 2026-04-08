@@ -8,10 +8,11 @@ import { StrategyCards } from './components/StrategyCards'
 import { LearningPanel } from './components/LearningPanel'
 import { useWebSocket } from './hooks/useWebSocket'
 import { useApi } from './hooks/useApi'
+import { useControlApi } from './hooks/useControlApi'
 import type {
   WsEvent, ActivityEvent,
   Account, Position, Trade,
-  AgentInfo, MarketConditions, LearningState,
+  AgentInfo, MarketConditions, LearningState, PnLSummary,
 } from './types'
 
 const WS_URL = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`
@@ -31,6 +32,8 @@ export default function App() {
   const { data: market }  = useApi<MarketConditions>('/api/account/market', 30_000)
   const { data: learning }= useApi<LearningState>('/api/learning', 60_000)
   const { data: posData } = useApi<Position[]>('/api/account/positions', 10_000)
+  const { data: pnl } = useApi<PnLSummary>('/api/pnl/summary', 10_000)
+  const { settings, toggleAgent, saveAgentLimits } = useControlApi()
 
   // Sync REST positions when polled (WebSocket updates take priority when active)
   useEffect(() => { if (posData) setPositions(posData) }, [posData])
@@ -69,11 +72,17 @@ export default function App() {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-surface">
-      <Header connected={connected} account={account} market={market} />
+      <Header connected={connected} account={account} market={market} pnlSummary={pnl ?? null} />
 
       <main className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* Strategy cards row */}
-        <StrategyCards agents={agentList} learning={learning ?? null} />
+        <StrategyCards
+          agents={agentList}
+          learning={learning ?? null}
+          controls={settings?.agents ?? {}}
+          onSaveControls={saveAgentLimits}
+          onToggleAgent={toggleAgent}
+        />
 
         {/* Main content grid */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4" style={{ minHeight: '420px' }}>

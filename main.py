@@ -33,7 +33,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--scan", action="store_true", help="Run a single strategy scan and exit")
     parser.add_argument("--report", action="store_true", help="Run end-of-day reporting only")
     parser.add_argument("--symbols", nargs="+", help="Custom watchlist symbols")
-    parser.add_argument("--strategy", choices=["momentum", "mean_reversion", "breakout", "options"],
+    parser.add_argument("--strategy", choices=["momentum", "prediction"],
                         help="Run a single strategy agent only")
     parser.add_argument("--with-api", action="store_true",
                         help="Start the dashboard API server in a background thread (same process = shared event bus)")

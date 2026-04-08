@@ -18,12 +18,12 @@ import pytz
 
 import config
 from agents.strategies.momentum_agent import MomentumAgent
-from agents.strategies.mean_reversion_agent import MeanReversionAgent
-from agents.strategies.breakout_agent import BreakoutAgent
-from agents.strategies.options_agent import OptionsAgent
+from agents.strategies.prediction_agent import PredictionAgent
 from market.broker import Broker
 from market.data_provider import get_market_conditions
+from utils.control_manager import get_control_state
 from utils.logger import get_logger
+from utils.risk_manager import can_agent_trade
 from utils.state_manager import (
     get_daily_state,
     update_daily_state,
@@ -45,9 +45,7 @@ class MasterAgent:
         # Instantiate strategy agents
         self.strategy_agents = {
             "momentum": MomentumAgent(self.broker, self.watchlist),
-            "mean_reversion": MeanReversionAgent(self.broker, self.watchlist),
-            "breakout": BreakoutAgent(self.broker, self.watchlist),
-            "options": OptionsAgent(self.broker, self.watchlist[:8]),  # options on liquid names only
+            "prediction": PredictionAgent(self.broker, self.watchlist),
         }
         logger.info("Master agent initialised with strategies: %s", list(self.strategy_agents.keys()))
 
@@ -156,10 +154,8 @@ Respond in JSON:
   "reason": "...",
   "risk_level": "normal",
   "strategy_allocations": {{
-    "momentum": 0.30,
-    "mean_reversion": 0.25,
-    "breakout": 0.25,
-    "options": 0.20
+    "momentum": 0.60,
+    "prediction": 0.40
   }},
   "market_notes": "..."
 }}
@@ -191,10 +187,23 @@ Respond in JSON:
         state = get_daily_state()
         account = self.broker.get_account()
         portfolio_value = account.get("portfolio_value", 0)
+        controls = get_control_state()
+        global_enabled = controls.get("global_enabled", True)
 
         results = {}
         for name, agent in self.strategy_agents.items():
-            allocation_pct = state.get("agent_allocations", {}).get(name, 0.25)
+            if not global_enabled:
+                logger.warning("Global trading toggle disabled; skipping %s", name)
+                results[name] = {"summary": "Skipped: global trading disabled", "signals": [], "actions": []}
+                continue
+
+            allowed, reason = can_agent_trade(name, order_notional=0.0)
+            if not allowed:
+                logger.info("Skipping %s agent: %s", name, reason)
+                results[name] = {"summary": f"Skipped: {reason}", "signals": [], "actions": []}
+                continue
+
+            allocation_pct = state.get("agent_allocations", {}).get(name, 0.50)
             allocated_capital = portfolio_value * allocation_pct
             logger.info("Running %s agent (allocation: $%.0f)", name, allocated_capital)
 

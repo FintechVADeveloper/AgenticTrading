@@ -6,41 +6,35 @@ A production-grade, AI-powered intraday trading system using Claude Opus 4.6 as 
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        MASTER AGENT                              │
-│  • Morning market assessment & capital allocation                 │
-│  • Orchestrates all strategy agents every 5 minutes              │
-│  • Portfolio-level risk enforcement                               │
-│  • End-of-day position close (15 min before close)               │
+│                     TRADING SESSION CONTROLLER                   │
+│  • Orchestrates all strategy agents every 5 minutes             │
+│  • Enforces per-agent controls (on/off + daily limits)          │
+│  • Applies portfolio-level risk and daily P&L stop rules        │
+│  • End-of-day position close (15 min before close)              │
 └──────────────┬──────────────────────────────────────────────────┘
                │  coordinates
-    ┌──────────┴──────────────────────────────────┐
-    │                                             │
-    ▼                                             ▼
+               ▼
 ┌──────────────────────────────────────────────────────────────┐
-│               STRATEGY AGENTS (each powered by Claude)        │
+│                      STRATEGY AGENTS                           │
 │                                                               │
-│  ┌────────────────┐  ┌──────────────────┐                    │
-│  │  Momentum      │  │  Mean Reversion  │                    │
-│  │  Agent         │  │  Agent           │                    │
-│  │  RSI/MACD/     │  │  Bollinger/RSI   │                    │
-│  │  trend follow  │  │  oversold bounce │                    │
-│  └────────────────┘  └──────────────────┘                    │
+│  ┌────────────────┐  ┌──────────────────┐  ┌──────────────┐  │
+│  │ Momentum       │  │ Mean Reversion   │  │ Breakout     │  │
+│  │ (stocks/ETFs)  │  │ (stocks/ETFs)    │  │ (stocks/ETFs)│  │
+│  └────────────────┘  └──────────────────┘  └──────────────┘  │
 │                                                               │
-│  ┌────────────────┐  ┌──────────────────┐                    │
-│  │  Breakout      │  │  Options         │                    │
-│  │  Agent         │  │  Agent           │                    │
-│  │  Range breaks  │  │  Calls/Puts +    │                    │
-│  │  + volume conf │  │  vol strategies  │                    │
-│  └────────────────┘  └──────────────────┘                    │
+│  ┌────────────────┐  ┌──────────────────────────────────────┐ │
+│  │ Options        │  │ Prediction Markets                   │ │
+│  │ (equity proxy) │  │ (weather/sports/politics; adapter)  │ │
+│  └────────────────┘  └──────────────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────┘
-               │  end-of-day
+               │
                ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                    REPORTING & LEARNING AGENT                    │
-│  • Analyses all trades and signals from the day                  │
-│  • Identifies what worked / failed per strategy                  │
-│  • Updates learning state with insights                          │
-│  • Recommends parameter adjustments for tomorrow                 │
+│                 EXECUTION + P&L LEDGER + CONTROLS               │
+│  • Alpaca equity execution                                       │
+│  • Prediction market adapter (simulation-first)                  │
+│  • Daily/cumulative P&L rollup                                   │
+│  • Risk stop events published to dashboard                       │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -104,6 +98,22 @@ open http://localhost:8000
 The trading system (`main.py`) and the dashboard (`start_dashboard.sh`) run independently.
 Start the dashboard first, then start the trading system — the Agent Activity feed will
 populate in real-time as agents analyze the market and place trades.
+
+### New control features
+
+- Turn each strategy agent on/off from the dashboard.
+- Set per-agent daily notional trade cap.
+- Set per-agent daily stop profit and stop loss.
+- View portfolio-level daily and cumulative P&L in the header.
+- Monitor risk-stop events in the agent activity feed.
+
+### Control + P&L API
+
+- `GET /api/control/settings` — current global + per-agent controls
+- `PUT /api/control/settings` — update controls
+- `POST /api/control/agents/{agent_name}/toggle` — toggle a specific agent
+- `GET /api/pnl/summary` — daily and cumulative P&L summary
+- `GET /api/pnl/by-agent` — per-agent daily and cumulative P&L
 
 ## Setup
 

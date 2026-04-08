@@ -40,10 +40,27 @@ MARKET_CLOSE_MINUTE = 0
 # --- Strategy Agents ---
 STRATEGY_AGENTS = [
     "momentum",
-    "mean_reversion",
-    "breakout",
-    "options",
+    "prediction",
 ]
+
+# --- Agent Control Defaults ---
+AGENT_CONTROL_DEFAULTS = {
+    "global_enabled": True,
+    "agents": {
+        "momentum": {
+            "enabled": True,
+            "daily_notional_limit": float(os.getenv("MOMENTUM_DAILY_NOTIONAL_LIMIT", "25000")),
+            "daily_profit_target": float(os.getenv("MOMENTUM_DAILY_PROFIT_TARGET", "1200")),
+            "daily_loss_limit": float(os.getenv("MOMENTUM_DAILY_LOSS_LIMIT", "800")),
+        },
+        "prediction": {
+            "enabled": True,
+            "daily_notional_limit": float(os.getenv("PREDICTION_DAILY_NOTIONAL_LIMIT", "10000")),
+            "daily_profit_target": float(os.getenv("PREDICTION_DAILY_PROFIT_TARGET", "600")),
+            "daily_loss_limit": float(os.getenv("PREDICTION_DAILY_LOSS_LIMIT", "400")),
+        },
+    },
+}
 
 # --- Watchlist: symbols each agent will analyze ---
 DEFAULT_WATCHLIST = [

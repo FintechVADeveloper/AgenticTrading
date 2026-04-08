@@ -14,7 +14,8 @@ from fastapi.staticfiles import StaticFiles
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import utils.event_bus as bus
-from api.routers import account, trades, agents, learning
+from api.routers import account, trades, agents, learning, control, pnl
+from market.broker import Broker
 from utils.logger import get_logger
 
 logger = get_logger("api")
@@ -47,6 +48,8 @@ app.include_router(account.router)
 app.include_router(trades.router)
 app.include_router(agents.router)
 app.include_router(learning.router)
+app.include_router(control.router)
+app.include_router(pnl.router)
 
 
 @app.get("/api/health")

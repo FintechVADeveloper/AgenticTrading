@@ -1,19 +1,22 @@
 import { Activity, Wifi, WifiOff } from 'lucide-react'
-import type { Account, MarketConditions } from '../types'
+import type { Account, MarketConditions, PnLSummary } from '../types'
 import { clsx } from 'clsx'
 
 interface Props {
   connected: boolean
   account: Account | null
   market: MarketConditions | null
+  pnlSummary: PnLSummary | null
 }
 
-export function Header({ connected, account, market }: Props) {
+export function Header({ connected, account, market, pnlSummary }: Props) {
   const pv = account?.portfolio_value ?? 0
   const cash = account?.cash ?? 0
   const trend = market?.market_trend ?? 'unknown'
   const regime = market?.volatility_regime ?? '—'
   const vix = market?.vix
+  const todayPnl = pnlSummary?.daily_realized_pnl ?? 0
+  const cumulativePnl = pnlSummary?.cumulative_realized_pnl ?? 0
 
   return (
     <header className="flex items-center justify-between px-6 py-3 bg-panel border-b border-border">
@@ -47,6 +50,18 @@ export function Header({ connected, account, market }: Props) {
             <div>
               <span className="text-gray-500">Cash </span>
               <span>${cash.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+            </div>
+            <div>
+              <span className="text-gray-500">Today P&L </span>
+              <span className={clsx('font-semibold', todayPnl >= 0 ? 'text-green-400' : 'text-red-400')}>
+                {todayPnl >= 0 ? '+' : ''}${todayPnl.toFixed(2)}
+              </span>
+            </div>
+            <div>
+              <span className="text-gray-500">Cumulative P&L </span>
+              <span className={clsx('font-semibold', cumulativePnl >= 0 ? 'text-green-400' : 'text-red-400')}>
+                {cumulativePnl >= 0 ? '+' : ''}${cumulativePnl.toFixed(2)}
+              </span>
             </div>
             {account.simulation && (
               <span className="px-2 py-0.5 rounded bg-yellow-900/40 text-yellow-400 text-xs">SIM</span>
