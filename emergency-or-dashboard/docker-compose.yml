@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: emergency
+      POSTGRES_PASSWORD: emergency
+      POSTGRES_DB: emergency_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emergency -d emergency_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Optional: OSRM routing server (requires preprocessed OSM data)
+  # Uncomment and provide osrm-data volume for production routing
+  # osrm:
+  #   image: osrm/osrm-backend
+  #   command: osrm-routed --algorithm mld /data/region.osrm
+  #   ports:
+  #     - "5000:5000"
+  #   volumes:
+  #     - osrm-data:/data
+
+volumes:
+  pgdata:
+  # osrm-data:

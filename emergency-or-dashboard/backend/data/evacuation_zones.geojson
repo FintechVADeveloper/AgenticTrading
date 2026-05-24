@@ -1,0 +1,65 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zone-a",
+        "name": "Zone A - Coastal Mandatory",
+        "level": "mandatory",
+        "population": 12500,
+        "status": "active"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-80.220, 25.760],
+          [-80.180, 25.760],
+          [-80.180, 25.790],
+          [-80.220, 25.790],
+          [-80.220, 25.760]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zone-b",
+        "name": "Zone B - Inland Advisory",
+        "level": "advisory",
+        "population": 8200,
+        "status": "active"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-80.260, 25.730],
+          [-80.220, 25.730],
+          [-80.220, 25.760],
+          [-80.260, 25.760],
+          [-80.260, 25.730]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zone-c",
+        "name": "Zone C - Flood Risk",
+        "level": "mandatory",
+        "population": 5600,
+        "status": "active"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-80.180, 25.730],
+          [-80.140, 25.730],
+          [-80.140, 25.760],
+          [-80.180, 25.760],
+          [-80.180, 25.730]
+        ]]
+      }
+    }
+  ]
+}

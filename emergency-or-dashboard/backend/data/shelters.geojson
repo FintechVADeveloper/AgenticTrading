@@ -1,0 +1,57 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "shelter-1",
+        "name": "Central High School",
+        "type": "shelter",
+        "capacity": 500,
+        "occupancy": 120,
+        "accessibility": true,
+        "status": "available"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.210, 25.775] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "shelter-2",
+        "name": "Community Center North",
+        "type": "shelter",
+        "capacity": 300,
+        "occupancy": 85,
+        "accessibility": true,
+        "status": "available"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.245, 25.745] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "shelter-3",
+        "name": "Stadium Evacuation Hub",
+        "type": "shelter",
+        "capacity": 1200,
+        "occupancy": 340,
+        "accessibility": true,
+        "status": "available"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.165, 25.755] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "shelter-4",
+        "name": "Westside Elementary",
+        "type": "shelter",
+        "capacity": 200,
+        "occupancy": 195,
+        "accessibility": false,
+        "status": "near_capacity"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.255, 25.735] }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "road-1", "name": "Coastal Highway", "closed": false },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-80.260, 25.780], [-80.140, 25.780]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "road-2", "name": "Main Street", "closed": false },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-80.260, 25.750], [-80.140, 25.750]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "road-3", "name": "North Avenue", "closed": false },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-80.200, 25.730], [-80.200, 25.790]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "road-4", "name": "West Boulevard", "closed": false },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-80.260, 25.730], [-80.260, 25.790]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "road-5", "name": "East Drive", "closed": false },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-80.140, 25.730], [-80.140, 25.790]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "road-6", "name": "Connector A", "closed": false },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-80.260, 25.765], [-80.140, 25.765]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "road-7", "name": "Connector B", "closed": false },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-80.220, 25.730], [-80.220, 25.790]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "road-8", "name": "Connector C", "closed": false },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[-80.180, 25.730], [-80.180, 25.790]]
+      }
+    }
+  ]
+}

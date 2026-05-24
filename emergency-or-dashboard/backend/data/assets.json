@@ -1,0 +1,74 @@
+[
+  {
+    "id": "asset-1",
+    "name": "Ambulance Unit 7",
+    "type": "vehicle",
+    "category": "medical",
+    "facility_id": "facility-3",
+    "status": "available",
+    "quantity": 1
+  },
+  {
+    "id": "asset-2",
+    "name": "Water Supply Pallets",
+    "type": "supply",
+    "category": "water",
+    "facility_id": "facility-4",
+    "status": "available",
+    "quantity": 200
+  },
+  {
+    "id": "asset-3",
+    "name": "Rescue Boat Alpha",
+    "type": "vehicle",
+    "category": "rescue",
+    "facility_id": "facility-2",
+    "status": "deployed",
+    "quantity": 1
+  },
+  {
+    "id": "asset-4",
+    "name": "Emergency Generator Set",
+    "type": "equipment",
+    "category": "power",
+    "facility_id": "shelter-1",
+    "status": "available",
+    "quantity": 2
+  },
+  {
+    "id": "asset-5",
+    "name": "Cots and Blankets",
+    "type": "supply",
+    "category": "shelter",
+    "facility_id": "shelter-3",
+    "status": "available",
+    "quantity": 500
+  },
+  {
+    "id": "asset-6",
+    "name": "Transport Bus Fleet",
+    "type": "vehicle",
+    "category": "transport",
+    "facility_id": "facility-4",
+    "status": "available",
+    "quantity": 5
+  },
+  {
+    "id": "asset-7",
+    "name": "MRE Food Cases",
+    "type": "supply",
+    "category": "food",
+    "facility_id": "facility-4",
+    "status": "damaged",
+    "quantity": 50
+  },
+  {
+    "id": "asset-8",
+    "name": "Mobile Command Unit",
+    "type": "vehicle",
+    "category": "command",
+    "facility_id": "facility-1",
+    "status": "deployed",
+    "quantity": 1
+  }
+]

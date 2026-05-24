@@ -1,0 +1,93 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "haz-001",
+        "type": "hurricane",
+        "severity": 4,
+        "timestamp": "2023-09-15T14:00:00Z",
+        "description": "Storm surge flooding"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.205, 25.785] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "haz-002",
+        "type": "hurricane",
+        "severity": 3,
+        "timestamp": "2023-09-15T16:30:00Z",
+        "description": "Wind damage"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.195, 25.775] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "haz-003",
+        "type": "flood",
+        "severity": 2,
+        "timestamp": "2022-06-10T09:00:00Z",
+        "description": "Flash flood"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.175, 25.740] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "haz-004",
+        "type": "hurricane",
+        "severity": 5,
+        "timestamp": "2021-08-29T11:00:00Z",
+        "description": "Major storm impact"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.215, 25.750] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "haz-005",
+        "type": "flood",
+        "severity": 3,
+        "timestamp": "2022-06-10T12:00:00Z",
+        "description": "River overflow"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.250, 25.738] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "haz-006",
+        "type": "wildfire",
+        "severity": 2,
+        "timestamp": "2020-04-22T18:00:00Z",
+        "description": "Brush fire"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.160, 25.735] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "haz-007",
+        "type": "hurricane",
+        "severity": 4,
+        "timestamp": "2023-09-16T08:00:00Z",
+        "description": "Coastal erosion"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.185, 25.792] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "haz-008",
+        "type": "flood",
+        "severity": 4,
+        "timestamp": "2021-11-05T06:00:00Z",
+        "description": "Urban flooding"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.210, 25.742] }
+    }
+  ]
+}

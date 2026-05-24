@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+.maplibregl-popup-content {
+  background: #1a2332;
+  color: white;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.mapboxgl-draw_ctrl-draw-btn {
+  background-color: #1a2332 !important;
+}

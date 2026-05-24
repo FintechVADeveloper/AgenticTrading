@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "facility-1",
+        "name": "EOC Headquarters",
+        "type": "emergency_operations",
+        "status": "operational"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.200, 25.770] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "facility-2",
+        "name": "Fire Station 12",
+        "type": "fire_station",
+        "status": "operational"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.190, 25.745] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "facility-3",
+        "name": "Hospital Regional",
+        "type": "hospital",
+        "status": "operational"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.175, 25.765] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "facility-4",
+        "name": "Supply Depot",
+        "type": "warehouse",
+        "status": "operational"
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.230, 25.755] }
+    }
+  ]
+}
